@@ -1,0 +1,50 @@
+import type { Producto } from "../modelo.js";
+
+/** Productos de muestra para la hoja «Ejemplos» de la plantilla. */
+export const EJEMPLOS: Producto[] = [
+  {
+    id: "polera-basica",
+    nombre: "Polera básica de algodón",
+    marca: "Algodón Andino",
+    categoria: "Ropa > Poleras",
+    etiquetas: ["algodón", "unisex"],
+    opciones: ["Talla", "Color"],
+    variantes: [
+      { valores: ["S", "Negro"], precio: 45000, precioAntes: 55000, sku: "POL-S-NEG", stock: 10, pesoKg: 0.2, imagen: "https://example.com/fotos/polera-negra.jpg" },
+      { valores: ["M", "Negro"], precio: 45000, precioAntes: 55000, sku: "POL-M-NEG", stock: 15, pesoKg: 0.2, imagen: "https://example.com/fotos/polera-negra.jpg" },
+      { valores: ["S", "Blanco"], precio: 45000, sku: "POL-S-BLA", stock: 8, pesoKg: 0.2, imagen: "https://example.com/fotos/polera-blanca.jpg" },
+      { valores: ["M", "Blanco"], precio: 45000, sku: "POL-M-BLA", stock: 0, pesoKg: 0.2, imagen: "https://example.com/fotos/polera-blanca.jpg" },
+    ],
+    imagenes: ["https://example.com/fotos/polera-negra.jpg", "https://example.com/fotos/polera-blanca.jpg"],
+    estado: "borrador",
+    fisico: true,
+    notasIa: "100% algodón peinado de 180 g. Corte recto unisex. Cuello redondo reforzado. Lavar en frío, no usar secadora. Hecha en Perú.",
+    preguntasIa: [],
+  },
+  {
+    id: "taza-ceramica-350",
+    nombre: "Taza de cerámica 350 ml",
+    categoria: "Hogar > Cocina",
+    etiquetas: [],
+    opciones: [],
+    variantes: [{ valores: [], precio: 18900, sku: "TAZA-350", stock: 40, pesoKg: 0.35 }],
+    imagenes: ["https://example.com/fotos/taza.jpg"],
+    estado: "publicado",
+    fisico: true,
+    notasIa: "Cerámica esmaltada hecha a mano. Apta para microondas y lavavajillas. Capacidad 350 ml. Cada pieza tiene pequeñas variaciones de color.",
+    preguntasIa: [],
+  },
+  {
+    id: "guia-recetas-veganas",
+    nombre: "Guía digital: 30 recetas veganas",
+    descripcion: "Un PDF con 30 recetas fáciles para toda la semana.",
+    etiquetas: ["ebook", "recetas"],
+    opciones: [],
+    variantes: [{ valores: [], precio: 19900 }],
+    imagenes: ["https://example.com/fotos/guia.jpg"],
+    estado: "borrador",
+    fisico: false,
+    notasIa: "PDF de 64 páginas, descarga inmediata. Incluye lista de compras semanal.",
+    preguntasIa: [],
+  },
+];

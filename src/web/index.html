@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo Fácil</title>
+<style>
+  :root {
+    --fondo: #f6f3ee; --papel: #fffdf9; --tinta: #1f1d1a; --suave: #6b655c; --linea: #e4ddd2;
+    --marca: #1f6f5c; --marca-suave: #e1efe9; --error: #b3261e; --error-suave: #fbe9e7;
+    --aviso: #8a5a00; --aviso-suave: #fdf1d8; --radio: 14px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 28px 24px 8px; max-width: 1040px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+  header p { margin: 4px 0 0; color: var(--suave); }
+  main { max-width: 1040px; margin: 0 auto; padding: 8px 24px 64px; display: grid; gap: 16px; }
+  section { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 20px 22px; }
+  section.bloqueado { opacity: .45; pointer-events: none; }
+  h2 { margin: 0 0 4px; font-size: 18px; display: flex; gap: 10px; align-items: center; }
+  h2 .n { width: 26px; height: 26px; border-radius: 50%; background: var(--marca); color: #fff; display: inline-grid; place-items: center; font-size: 14px; flex: none; }
+  .ayuda { color: var(--suave); margin: 0 0 14px; }
+  button, .boton { font: inherit; border: 1px solid var(--marca); background: var(--marca); color: #fff; padding: 9px 16px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
+  button.sec, .boton.sec { background: transparent; color: var(--marca); }
+  button:disabled { opacity: .5; cursor: progress; }
+  .zona { border: 2px dashed var(--linea); border-radius: var(--radio); padding: 28px; text-align: center; cursor: pointer; color: var(--suave); transition: .15s; }
+  .zona.sobre, .zona:hover { border-color: var(--marca); background: var(--marca-suave); color: var(--tinta); }
+  .zona strong { color: var(--tinta); }
+  .fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .resumen { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; }
+  .pill { padding: 3px 10px; border-radius: 99px; font-size: 13px; background: var(--fondo); border: 1px solid var(--linea); }
+  .pill.ok { background: var(--marca-suave); border-color: transparent; color: var(--marca); }
+  .pill.error { background: var(--error-suave); border-color: transparent; color: var(--error); }
+  .pill.aviso { background: var(--aviso-suave); border-color: transparent; color: var(--aviso); }
+  ul.problemas { list-style: none; padding: 0; margin: 0 0 12px; max-height: 260px; overflow: auto; border: 1px solid var(--linea); border-radius: 10px; }
+  ul.problemas li { padding: 7px 12px; border-bottom: 1px solid var(--linea); font-size: 14px; }
+  ul.problemas li:last-child { border-bottom: 0; }
+  ul.problemas .error b { color: var(--error); } ul.problemas .aviso b { color: var(--aviso); }
+  .config { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  label { display: grid; gap: 4px; font-size: 13px; color: var(--suave); }
+  input, select, textarea { font: inherit; color: var(--tinta); padding: 8px 10px; border: 1px solid var(--linea); border-radius: 9px; background: #fff; width: 100%; }
+  textarea { resize: vertical; min-height: 70px; }
+  .barra { height: 8px; background: var(--fondo); border-radius: 99px; overflow: hidden; margin: 12px 0 4px; display: none; }
+  .barra i { display: block; height: 100%; width: 0; background: var(--marca); transition: width .3s; }
+  .productos { display: grid; gap: 10px; margin-top: 14px; }
+  details.prod { border: 1px solid var(--linea); border-radius: 12px; background: #fff; }
+  details.prod summary { padding: 12px 14px; cursor: pointer; display: flex; gap: 10px; align-items: center; list-style: none; }
+  details.prod summary::-webkit-details-marker { display: none; }
+  details.prod summary img { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; background: var(--fondo); flex: none; }
+  details.prod summary .t { flex: 1; min-width: 0; }
+  details.prod summary .t b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  details.prod summary .t small { color: var(--suave); }
+  .cuerpo { padding: 0 14px 14px; display: grid; gap: 10px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .preguntas { background: var(--aviso-suave); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+  .preguntas b { color: var(--aviso); }
+  .vista { border: 1px solid var(--linea); border-radius: 10px; padding: 10px 14px; font-size: 14px; max-height: 220px; overflow: auto; }
+  .contador { font-size: 12px; color: var(--suave); text-align: right; }
+  .contador.largo { color: var(--error); }
+  .plataformas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .plataforma { border: 1px solid var(--linea); border-radius: 12px; padding: 14px; display: grid; gap: 8px; align-content: start; }
+  .plataforma h3 { margin: 0; font-size: 16px; }
+  .plataforma ol { margin: 0; padding-left: 18px; font-size: 13px; color: var(--suave); }
+  .plataforma .avisos { font-size: 13px; color: var(--aviso); background: var(--aviso-suave); border-radius: 8px; padding: 8px 10px; }
+  .mensaje { padding: 10px 14px; border-radius: 10px; margin-top: 10px; }
+  .mensaje.error { background: var(--error-suave); color: var(--error); }
+  .mensaje.ok { background: var(--marca-suave); color: var(--marca); }
+  footer { text-align: center; color: var(--suave); font-size: 13px; padding-bottom: 32px; }
+  @media (max-width: 640px) { .dos { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Catálogo Fácil</h1>
+  <p>De un Excel a tu tienda en Shopify, Tiendanube o WooCommerce, con descripciones y SEO hechos por IA.</p>
+</header>
+<main>
+  <section id="paso1">
+    <h2><span class="n">1</span>Llena la plantilla</h2>
+    <p class="ayuda">Trae instrucciones paso a paso y 3 productos de ejemplo. Lo único obligatorio es ID, nombre y precio.</p>
+    <a class="boton" href="/api/plantilla">Descargar plantilla de Excel</a>
+  </section>
+
+  <section id="paso2">
+    <h2><span class="n">2</span>Sube tu Excel</h2>
+    <p class="ayuda">Revisamos fila por fila y te decimos qué arreglar. Tus datos no salen de este computador.</p>
+    <label class="zona" id="zona">
+      <input type="file" id="archivo" accept=".xlsx,.csv" hidden>
+      <strong>Arrastra tu archivo aquí</strong> o haz clic para elegirlo (.xlsx o .csv)
+    </label>
+    <div id="revision"></div>
+  </section>
+
+  <section id="paso3" class="bloqueado">
+    <h2><span class="n">3</span>Completa con IA</h2>
+    <p class="ayuda">La IA escribe lo que dejaste vacío: descripción, categoría, etiquetas y SEO. No toca lo que tú escribiste. Si le falta un dato, te pregunta.</p>
+    <div class="config">
+      <label>Servicio de IA
+        <select id="proveedor">
+          <option value="claude">Claude (Anthropic)</option>
+          <option value="openai">OpenAI u otro compatible</option>
+          <option value="ollama">Ollama (gratis, en tu computador)</option>
+        </select>
+      </label>
+      <label>API key <input id="apiKey" type="password" placeholder="Vacío = usar la del sistema" autocomplete="off"></label>
+      <label>Modelo <input id="modelo" placeholder="Por defecto del servicio"></label>
+      <label id="campoUrl" hidden>Dirección del servicio <input id="url" placeholder="http://localhost:11434/v1"></label>
+      <label>Tono de tu marca <input id="tono" placeholder="Ej.: cercano y divertido"></label>
+      <label>País donde vendes <input id="mercado" placeholder="Ej.: Colombia"></label>
+      <label>Idioma
+        <select id="idioma"><option value="es">Español</option><option value="pt">Portugués</option><option value="en">Inglés</option></select>
+      </label>
+    </div>
+    <div class="fila">
+      <button id="btnIa">Completar con IA</button>
+      <label class="fila" style="color:var(--tinta);font-size:14px"><input type="checkbox" id="sobrescribir" style="width:auto"> Reescribir también lo que ya tiene texto</label>
+    </div>
+    <div class="barra" id="barra"><i></i></div>
+    <div id="estadoIa"></div>
+    <div class="productos" id="productos"></div>
+  </section>
+
+  <section id="paso4" class="bloqueado">
+    <h2><span class="n">4</span>Descarga para tu tienda</h2>
+    <p class="ayuda">Solo se exportan los productos sin errores. Puedes bajar también el Excel completado para guardarlo o seguir editándolo.</p>
+    <div class="plataformas" id="plataformas"></div>
+    <p style="margin-top:14px"><button class="sec" id="btnExcel">Descargar Excel completado</button></p>
+  </section>
+</main>
+<footer>Catálogo Fácil · código abierto (MIT)</footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const PLATAFORMAS = [
+  { id: "shopify", nombre: "Shopify" },
+  { id: "tiendanube", nombre: "Tiendanube / Nuvemshop" },
+  { id: "woocommerce", nombre: "WooCommerce" },
+];
+let catalogo = null;
+
+// ---------- Paso 2: importar ----------
+const zona = $("#zona");
+["dragenter", "dragover"].forEach((e) => zona.addEventListener(e, (ev) => { ev.preventDefault(); zona.classList.add("sobre"); }));
+["dragleave", "drop"].forEach((e) => zona.addEventListener(e, () => zona.classList.remove("sobre")));
+zona.addEventListener("drop", (ev) => { ev.preventDefault(); if (ev.dataTransfer.files[0]) importar(ev.dataTransfer.files[0]); });
+$("#archivo").addEventListener("change", (ev) => ev.target.files[0] && importar(ev.target.files[0]));
+
+async function importar(archivo) {
+  $("#revision").innerHTML = `<p class="ayuda">Revisando ${esc(archivo.name)}…</p>`;
+  const r = await fetch("/api/importar", { method: "POST", headers: { "x-nombre-archivo": encodeURIComponent(archivo.name) }, body: archivo });
+  const datos = await r.json();
+  if (!r.ok) { $("#revision").innerHTML = `<div class="mensaje error">${esc(datos.error)}</div>`; return; }
+  catalogo = datos;
+  pintarRevision();
+  pintarProductos();
+  pintarPlataformas();
+}
+
+function idsConError() {
+  return new Set(catalogo.problemas.filter((x) => x.nivel === "error" && x.producto).map((x) => x.producto));
+}
+
+function pintarRevision() {
+  const errores = catalogo.problemas.filter((x) => x.nivel === "error");
+  const avisos = catalogo.problemas.filter((x) => x.nivel === "aviso");
+  const variantes = catalogo.productos.reduce((n, p) => n + p.variantes.length, 0);
+  let html = `<div class="resumen" style="margin-top:14px">
+    <span class="pill">${catalogo.productos.length} productos · ${variantes} variantes</span>
+    <span class="pill ${errores.length ? "error" : "ok"}">${errores.length ? `${errores.length} errores` : "Sin errores"}</span>
+    ${avisos.length ? `<span class="pill aviso">${avisos.length} avisos</span>` : ""}
+  </div>`;
+  if (catalogo.problemas.length) {
+    html += `<ul class="problemas">${catalogo.problemas.map((x) =>
+      `<li class="${x.nivel}"><b>${x.nivel === "error" ? "Error" : "Aviso"}${x.fila ? ` · fila ${x.fila}` : ""}:</b> ${esc(x.mensaje)}</li>`).join("")}</ul>`;
+  }
+  if (errores.length) html += `<p class="ayuda">Puedes seguir: los productos con errores no se exportan. O corrige el Excel y vuelve a subirlo.</p>`;
+  $("#revision").innerHTML = html;
+  $("#paso3").classList.toggle("bloqueado", !catalogo.productos.length);
+  $("#paso4").classList.toggle("bloqueado", !catalogo.productos.length);
+}
+
+// ---------- Paso 3: IA ----------
+$("#proveedor").addEventListener("change", () => {
+  const v = $("#proveedor").value;
+  $("#campoUrl").hidden = v === "claude";
+  $("#modelo").placeholder = v === "claude" ? "Por defecto: claude-opus-5-5" : v === "ollama" ? "Ej.: llama3.1" : "Ej.: gpt-4o-mini";
+});
+
+function configIa() {
+  return {
+    proveedor: $("#proveedor").value, apiKey: $("#apiKey").value || undefined, modelo: $("#modelo").value || undefined,
+    url: $("#url").value || undefined, tono: $("#tono").value, mercado: $("#mercado").value, idioma: $("#idioma").value,
+  };
+}
+
+async function ejecutarIa({ soloIds, sobrescribir } = {}) {
+  const boton = $("#btnIa");
+  boton.disabled = true;
+  $("#barra").style.display = "block";
+  $("#barra i").style.width = "0";
+  $("#estadoIa").innerHTML = `<p class="ayuda">Trabajando… esto toma unos segundos por producto.</p>`;
+  const errores = [];
+  try {
+    const r = await fetch("/api/ia", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ productos: catalogo.productos, config: configIa(), soloIds, sobrescribir: sobrescribir ?? $("#sobrescribir").checked }),
+    });
+    if (!r.ok) throw new Error((await r.json()).error);
+    const lector = r.body.getReader();
+    const dec = new TextDecoder();
+    let resto = "";
+    for (;;) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      resto += dec.decode(value, { stream: true });
+      const lineas = resto.split("\n");
+      resto = lineas.pop();
+      for (const l of lineas.filter(Boolean)) {
+        const ev = JSON.parse(l);
+        if (ev.tipo === "avance") {
+          const i = catalogo.productos.findIndex((p) => p.id === ev.producto.id);
+          if (i >= 0) catalogo.productos[i] = ev.producto;
+          if (ev.error) errores.push(`${ev.producto.nombre}: ${ev.error}`);
+          $("#barra i").style.width = `${(ev.hechos / ev.total) * 100}%`;
+          pintarProductos();
+        } else if (ev.tipo === "error") throw new Error(ev.error);
+      }
+    }
+    const conPreguntas = catalogo.productos.filter((p) => p.preguntasIa?.length).length;
+    $("#estadoIa").innerHTML = errores.length
+      ? `<div class="mensaje error">${errores.map(esc).join("<br>")}</div>`
+      : `<div class="mensaje ok">Listo.${conPreguntas ? ` ${conPreguntas} producto(s) tienen preguntas para ti: respóndelas abajo.` : " Revisa los textos abajo; puedes editarlos."}</div>`;
+  } catch (e) {
+    $("#estadoIa").innerHTML = `<div class="mensaje error">${esc(e.message)}</div>`;
+  } finally {
+    boton.disabled = false;
+    $("#barra").style.display = "none";
+  }
+}
+$("#btnIa").addEventListener("click", () => ejecutarIa());
+
+function contador(texto, max) {
+  const n = (texto ?? "").length;
+  return `<div class="contador ${n > max ? "largo" : ""}">${n}/${max}</div>`;
+}
+
+function pintarProductos() {
+  const conError = idsConError();
+  const abiertos = new Set([...document.querySelectorAll("details.prod[open]")].map((d) => d.dataset.id));
+  $("#productos").innerHTML = catalogo.productos.map((p, i) => {
+    const precio = Math.min(...p.variantes.map((v) => v.precio));
+    const foto = p.imagenes[0] || p.variantes.find((v) => v.imagen)?.imagen;
+    const estado = conError.has(p.id) ? `<span class="pill error">Con errores</span>`
+      : p.preguntasIa?.length ? `<span class="pill aviso">${p.preguntasIa.length} pregunta(s)</span>`
+      : p.descripcion && p.tituloSeo ? `<span class="pill ok">Completo</span>` : `<span class="pill">Falta completar</span>`;
+    const preguntas = p.preguntasIa?.length ? `<div class="preguntas"><b>La IA necesita saber:</b>
+      ${p.preguntasIa.map((q, j) => `<label>${esc(q.pregunta)}<input data-resp="${i}:${j}" placeholder="Tu respuesta"></label>`).join("")}
+      <div><button class="sec" data-responder="${i}">Responder y regenerar</button></div></div>` : "";
+    return `<details class="prod" data-id="${esc(p.id)}" ${abiertos.has(p.id) ? "open" : ""}>
+      <summary>${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<img alt="">`}
+        <span class="t"><b>${esc(p.nombre || p.id)}</b><small>${p.variantes.length} variante(s) · desde ${precio.toLocaleString("es")} · ${esc(p.categoria || "sin categoría")}</small></span>${estado}</summary>
+      <div class="cuerpo">
+        ${preguntas}
+        <label>Notas para la IA<textarea data-campo="${i}:notasIa">${esc(p.notasIa)}</textarea></label>
+        <label>Descripción (HTML)<textarea data-campo="${i}:descripcion" rows="6">${esc(p.descripcion)}</textarea></label>
+        ${p.descripcion ? `<div class="vista">${limpiarHtml(p.descripcion)}</div>` : ""}
+        <div class="dos">
+          <label>Categoría<input data-campo="${i}:categoria" value="${esc(p.categoria)}"></label>
+          <label>Etiquetas (separadas por coma)<input data-campo="${i}:etiquetas" value="${esc(p.etiquetas.join(", "))}"></label>
+        </div>
+        <div class="dos">
+          <label>Título SEO<input data-campo="${i}:tituloSeo" value="${esc(p.tituloSeo)}">${contador(p.tituloSeo, 60)}</label>
+          <label>Descripción SEO<input data-campo="${i}:descripcionSeo" value="${esc(p.descripcionSeo)}">${contador(p.descripcionSeo, 155)}</label>
+        </div>
+      </div>
+    </details>`;
+  }).join("");
+}
+
+// Vista previa segura: solo deja las etiquetas que usa la IA.
+function limpiarHtml(html) {
+  const plantilla = document.createElement("template");
+  plantilla.innerHTML = html;
+  const permitidas = new Set(["P", "UL", "OL", "LI", "STRONG", "B", "EM", "BR"]);
+  const limpiar = (nodo) => [...nodo.childNodes].forEach((h) => {
+    if (h.nodeType === 1) {
+      if (!permitidas.has(h.tagName)) { h.replaceWith(document.createTextNode(h.textContent)); return; }
+      [...h.attributes].forEach((a) => h.removeAttribute(a.name));
+      limpiar(h);
+    }
+  });
+  limpiar(plantilla.content);
+  const div = document.createElement("div");
+  div.appendChild(plantilla.content);
+  return div.innerHTML;
+}
+
+$("#productos").addEventListener("change", (ev) => {
+  const ref = ev.target.dataset.campo;
+  if (!ref) return;
+  const [i, campo] = ref.split(":");
+  const p = catalogo.productos[i];
+  p[campo] = campo === "etiquetas" ? ev.target.value.split(",").map((x) => x.trim()).filter(Boolean) : ev.target.value;
+  if (campo === "descripcion") pintarProductos();
+});
+
+$("#productos").addEventListener("click", (ev) => {
+  const i = ev.target.dataset.responder;
+  if (i === undefined) return;
+  const p = catalogo.productos[i];
+  const respuestas = [...document.querySelectorAll(`[data-resp^="${i}:"]`)]
+    .map((el) => ({ pregunta: p.preguntasIa[el.dataset.resp.split(":")[1]].pregunta, respuesta: el.value.trim() }))
+    .filter((x) => x.respuesta);
+  if (!respuestas.length) return;
+  p.notasIa = [p.notasIa, ...respuestas.map((x) => `${x.pregunta.replace(/\?*$/, "")}: ${x.respuesta}`)].filter(Boolean).join("\n");
+  ejecutarIa({ soloIds: [p.id], sobrescribir: true });
+});
+
+// ---------- Paso 4: exportar ----------
+function pintarPlataformas() {
+  $("#plataformas").innerHTML = PLATAFORMAS.map((x) => `<div class="plataforma" id="pl-${x.id}">
+    <h3>${x.nombre}</h3><div><button data-exportar="${x.id}">Descargar CSV</button></div><div class="detalle"></div></div>`).join("");
+}
+
+function descargar(nombre, contenido, tipo) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(contenido instanceof Blob ? contenido : new Blob([contenido], { type: tipo }));
+  a.download = nombre;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+$("#plataformas").addEventListener("click", async (ev) => {
+  const plataforma = ev.target.dataset.exportar;
+  if (!plataforma) return;
+  const conError = idsConError();
+  const productos = catalogo.productos.filter((p) => !conError.has(p.id));
+  const caja = $(`#pl-${plataforma} .detalle`);
+  if (!productos.length) { caja.innerHTML = `<div class="avisos">No hay productos sin errores para exportar.</div>`; return; }
+  const r = await fetch("/api/exportar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ productos, plataforma }) });
+  const datos = await r.json();
+  if (!r.ok) { caja.innerHTML = `<div class="avisos">${esc(datos.error)}</div>`; return; }
+  descargar(datos.nombreArchivo, datos.contenido, "text/csv;charset=utf-8");
+  caja.innerHTML = `<ol>${datos.instrucciones.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+    ${conError.size ? `<div class="avisos">Se omitieron ${conError.size} producto(s) con errores.</div>` : ""}
+    ${datos.avisos.map((x) => `<div class="avisos">${esc(x)}</div>`).join("")}`;
+});
+
+$("#btnExcel").addEventListener("click", async () => {
+  const r = await fetch("/api/excel", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ productos: catalogo.productos }) });
+  descargar("catalogo-completado.xlsx", await r.blob());
+});
+</script>
+</body>
+</html>

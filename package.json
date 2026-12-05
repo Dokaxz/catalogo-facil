@@ -1,0 +1,53 @@
+{
+  "name": "catalogo-facil",
+  "version": "0.1.0",
+  "description": "Sube tu catálogo desde un Excel a Shopify, Tiendanube y WooCommerce, con descripciones y SEO hechos por IA.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "catalogo-facil": "dist/cli/index.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copiar-web.mjs",
+    "dev": "tsx src/cli/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "keywords": [
+    "ecommerce",
+    "shopify",
+    "tiendanube",
+    "nuvemshop",
+    "woocommerce",
+    "csv",
+    "excel",
+    "catalogo",
+    "ia",
+    "seo",
+    "latam"
+  ],
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "exceljs": "^4.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
